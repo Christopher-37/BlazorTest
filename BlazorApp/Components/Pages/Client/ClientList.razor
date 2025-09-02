@@ -38,6 +38,10 @@
 @code {
     private void EditClient(int id)
     {
+        if (id < 0)
+        {
+            throw new ArgumentException($"Id can not be negative. Value received: {id}");
+        }
         Navigation.NavigateTo($"/editclient/{id}");
     }
 
@@ -48,6 +52,10 @@
 
     private void DeleteClient(int id)
     {
+         if (id < 0)
+        {
+            throw new ArgumentException($"Id can not be negative. Value received: {id}");
+        }
         ClientService.DeleteClient(id);
         StateHasChanged();
     }

@@ -1,0 +1,82 @@
+@page "/clients"
+@using BlazorTest.Shared.Models
+@using ClientModel = BlazorTest.Shared.Models.Client
+@using BlazorTest.Client.Services
+@inject ClientApiService ClientApiService
+@inject NavigationManager Navigation
+
+<h3>Clients</h3>
+
+@if (clients == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var client in clients)
+            {
+                <tr>
+                    <td>@client.Id</td>
+                    <td>@client.Name</td>
+                    <td>@client.Email</td>
+                    <td>@client.Phone</td>
+                    <td>
+                        <button class="btn btn-primary" @onclick="() => EditClient(client.Id)">Edit</button>
+                        <button class="btn btn-danger" @onclick="() => DeleteClient(client.Id)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<button class="btn btn-success" @onclick="CreateClient">Add New Client</button>
+
+@code {
+    private List<ClientModel>? clients;
+
+    protected override async Task OnInitializedAsync()
+    {
+        clients = await ClientApiService.GetClientsAsync();
+    }
+
+    private void EditClient(int id)
+    {
+        if (id < 0)
+        {
+            throw new ArgumentException($"Id can not be negative. Value received: {id}");
+        }
+        Navigation.NavigateTo($"/editclient/{id}");
+    }
+
+    private void CreateClient()
+    {
+        Navigation.NavigateTo("/editclient/0");
+    }
+
+    private async Task DeleteClient(int id)
+    {
+        if (id < 0)
+        {
+            throw new ArgumentException($"Id can not be negative. Value received: {id}");
+        }
+        
+        var success = await ClientApiService.DeleteClientAsync(id);
+        if (success)
+        {
+            clients = await ClientApiService.GetClientsAsync(); // Refresh list
+            StateHasChanged();
+        }
+    }
+}

@@ -3,7 +3,7 @@ using System.Xml.Linq;
 
 namespace BlazorTest.Services
 {
-    public class ClientService
+    public class ClientService : IClientService
     {
         private List<Client> _clients = new List<Client>();
 
